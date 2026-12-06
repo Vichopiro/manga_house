@@ -1,4 +1,6 @@
-export default function CartTable({ items }) {
+import { formatoPrecio } from '../utils/format.js';
+
+export default function CartTable({ items, onCambiar, onQuitar }) {
   const total = items.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
   return (
     <div className="table-responsive">
@@ -16,17 +18,27 @@ export default function CartTable({ items }) {
           {items.map((i) => (
             <tr key={i.id}>
               <td>{i.nombre}</td>
-              <td>${i.precio.toLocaleString('es-CL')}</td>
-              <td>{i.cantidad}</td>
-              <td>${(i.precio * i.cantidad).toLocaleString('es-CL')}</td>
-              <td><button className="btn btn-sm btn-danger">Eliminar</button></td>
+              <td>{formatoPrecio(i.precio)}</td>
+              <td style={{ maxWidth: 110 }}>
+                <input
+                  type="number"
+                  min="1"
+                  max={i.stock}
+                  className="form-control form-control-sm"
+                  aria-label={`Cantidad de ${i.nombre}`}
+                  value={i.cantidad}
+                  onChange={(e) => onCambiar(i.id, Number(e.target.value))}
+                />
+              </td>
+              <td>{formatoPrecio(i.precio * i.cantidad)}</td>
+              <td><button className="btn btn-sm btn-danger" onClick={() => onQuitar(i.id)}>Eliminar</button></td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <th colSpan="3" className="text-end">Total</th>
-            <th>${total.toLocaleString('es-CL')}</th>
+            <th>{formatoPrecio(total)}</th>
             <th></th>
           </tr>
         </tfoot>
